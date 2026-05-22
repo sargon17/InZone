@@ -10,6 +10,7 @@ import UserNotifications
 
 @main
 struct InZoneApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var timer = SessionTimer()
 
     var body: some Scene {

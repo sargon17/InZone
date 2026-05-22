@@ -45,7 +45,7 @@ struct TimerStatusView: View {
         case .paused:
             "Paused. Resume when you are ready."
         case .boundary:
-            "The next session will not start automatically."
+            "Next session is ready."
         }
     }
 }

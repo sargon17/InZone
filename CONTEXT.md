@@ -29,15 +29,15 @@ A repeatable sequence of **Focus Sessions** and **Break Sessions**.
 _Avoid_: Pomodoro, round
 
 **Session Boundary**:
-The manual handoff point after one session ends and before the next session starts.
-_Avoid_: Auto-start, transition
+The automatic handoff point where one session ends and the next session starts.
+_Avoid_: Manual start, waiting state
 
 **Pause**:
 A temporary stop that preserves the current session type and remaining time.
 _Avoid_: Break, stop
 
 **Skip**:
-An explicit action that ends the current session early and moves to the next **Session Boundary**.
+An explicit action that ends the current session early and starts the next session.
 _Avoid_: Reset, finish
 
 **Reset**:
@@ -49,7 +49,7 @@ The always-visible macOS menu bar display for the current **Session Timer**.
 _Avoid_: Toolbar counter, status text
 
 **Counter State**:
-The compact menu bar representation of whether the current timer is idle, focusing, breaking, paused, or waiting at a **Session Boundary**.
+The compact menu bar representation of whether the current timer is idle, focusing, breaking, or paused.
 _Avoid_: Timer label, status message
 
 **Settings Window**:
@@ -97,7 +97,7 @@ _Avoid_: Main window, settings
 - **Timer Settings** use custom minute-level **Session Windows**: focus duration defaults to 25 minutes, short break to 5 minutes, long break to 15 minutes, and long break interval to 4 completed **Focus Sessions**
 - User-facing **Timer Settings** do not expose seconds or presets in v1
 - Only a **Focus Session** that reaches zero counts toward the next **Long Break Session**
-- A **Session Boundary** requires the user to manually start the next session
+- A **Session Boundary** automatically starts the next session in the **Session Cycle**
 - A **Menu Bar Counter** displays exactly one active **Session Timer**
 - A **Menu Bar Counter** exposes a compact **Counter State** instead of full descriptive text
 - A **Control Popover** provides the daily controls for the active **Session Cycle**
@@ -113,7 +113,7 @@ _Avoid_: Main window, settings
 - A running **Session Timer** uses a **Wall-Clock Timer**
 - Mac sleep counts as elapsed time for a running **Session Timer**
 - A **Pause** preserves the current session's type and remaining time
-- A **Skip** advances to the next **Session Boundary** without counting an unfinished **Focus Session** as completed
+- A **Skip** starts the next session without counting an unfinished **Focus Session** as completed
 - A **Reset** cancels the active **Session Cycle**
 
 ## Example dialogue
@@ -125,7 +125,7 @@ _Avoid_: Main window, settings
 > **Domain expert:** "No — pausing temporarily stops the current timer. A **Break Session** is its own timed period in the **Session Cycle**."
 
 > **Dev:** "When a **Focus Session** ends, should the next **Short Break Session** start immediately?"
-> **Domain expert:** "No — reaching a **Session Boundary** means the app waits until I explicitly start the next session."
+> **Domain expert:** "Yes — the full **Session Cycle** should keep running until I reset it."
 
 > **Dev:** "Can the **Menu Bar Counter** just show the remaining time?"
 > **Domain expert:** "No — once **Break Sessions** exist, the **Counter State** must show whether the timer is focusing, breaking, paused, or waiting."

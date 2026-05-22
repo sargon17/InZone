@@ -79,7 +79,7 @@ final class SessionTimer: ObservableObject {
 
     func skip() {
         guard currentKind != nil else { return }
-        moveToBoundary(countCompletedFocus: false)
+        advanceToNextSession(countCompletedFocus: false, sendNotification: false)
     }
 
     func reset() {
@@ -146,23 +146,24 @@ final class SessionTimer: ObservableObject {
         guard phase == .running, remainingTime <= 0 else { return }
 
         let completedKind = currentKind
-        moveToBoundary(countCompletedFocus: completedKind == .focus)
         sendCompletionNotification(for: completedKind)
+        advanceToNextSession(countCompletedFocus: completedKind == .focus, sendNotification: false)
     }
 
-    private func moveToBoundary(countCompletedFocus: Bool) {
+    private func advanceToNextSession(countCompletedFocus: Bool, sendNotification: Bool) {
+        let completedKind = currentKind
+
         stopTicker()
 
         if countCompletedFocus {
             completedFocusSessions += 1
         }
 
-        let next = nextSessionKind(after: currentKind)
-        currentKind = nil
-        runStartedAt = nil
-        remainingAtRunStart = 0
-        currentDuration = 0
-        phase = .boundary(next: next)
+        if sendNotification {
+            sendCompletionNotification(for: completedKind)
+        }
+
+        start(nextSessionKind(after: completedKind))
     }
 
     private func nextSessionKind(after kind: SessionKind?) -> SessionKind {
@@ -171,7 +172,8 @@ final class SessionTimer: ObservableObject {
         }
 
         let settings = TimerSettings.current
-        return completedFocusSessions.isMultiple(of: settings.longBreakInterval) ? .longBreak : .shortBreak
+        let isLongBreakDue = completedFocusSessions > 0 && completedFocusSessions.isMultiple(of: settings.longBreakInterval)
+        return isLongBreakDue ? .longBreak : .shortBreak
     }
 
     private func requestNotificationPermission() {
@@ -183,7 +185,7 @@ final class SessionTimer: ObservableObject {
 
         let content = UNMutableNotificationContent()
         content.title = "\(kind.title) complete"
-        content.body = kind == .focus ? "Start your break when you are ready." : "Start your next focus session when you are ready."
+        content.body = kind == .focus ? "Break started." : "Focus started."
         content.sound = .default
 
         let request = UNNotificationRequest(
