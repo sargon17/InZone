@@ -6,27 +6,30 @@
 //
 
 import SwiftUI
-import SwiftData
+import UserNotifications
 
 @main
 struct InZoneApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    @StateObject private var timer = SessionTimer()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(timer)
         }
-        .modelContainer(sharedModelContainer)
+
+        MenuBarExtra {
+            ControlPopover()
+                .environmentObject(timer)
+        } label: {
+            Text(timer.menuBarTitle)
+                .monospacedDigit()
+        }
+        .menuBarExtraStyle(.window)
+
+        Settings {
+            SettingsView()
+                .environmentObject(timer)
+        }
     }
 }
